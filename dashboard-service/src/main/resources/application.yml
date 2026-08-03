@@ -1,0 +1,23 @@
+server:
+  port: 8086
+
+spring:
+  application:
+    name: dashboard-service
+  web:
+    resources:
+      static-locations: classpath:/static/
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: dashboard-group
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.value.default.type: com.optimizer.common.event.TrafficCollectedEvent
+        spring.json.trusted.packages: "com.optimizer.common.event"
+
+dashboard:
+  analyzer-service-url: http://localhost:8083
+  optimizer-service-url: http://localhost:8084
+  feedback-service-url: http://localhost:8085

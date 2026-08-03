@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous API Optimizer - Control Center</title>
+    <!-- Outfit Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0b0f19;
+            --card-bg: rgba(17, 24, 39, 0.7);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --primary-glow: #3b82f6;
+            --accent-glow: #8b5cf6;
+            --success-color: #10b981;
+            --warning-color: #f59e0b;
+            --danger-color: #ef4444;
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(59, 130, 246, 0.1) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(139, 92, 246, 0.1) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Glassmorphism Header */
+        header {
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            padding: 1.5rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo-section h1 {
+            font-size: 1.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #60a5fa, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-section span {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .status-badge {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid var(--success-color);
+            color: var(--success-color);
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success-color);
+            border-radius: 50%;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        /* Layout Grid */
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 1.5rem;
+        }
+
+        /* Widgets/Cards styling */
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: rgba(96, 165, 250, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .col-12 { grid-column: span 12; }
+        .col-8 { grid-column: span 8; }
+        .col-4 { grid-column: span 4; }
+        .col-6 { grid-column: span 6; }
+        .col-3 { grid-column: span 3; }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.5rem;
+        }
+
+        /* Metric Highlights */
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .metric-tile {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .metric-value {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #60a5fa;
+            margin: 0.2rem 0;
+        }
+
+        .metric-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+        }
+
+        /* Recommendations List */
+        .recs-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .rec-item {
+            background: rgba(255, 255, 255, 0.03);
+            border-left: 4px solid var(--accent-glow);
+            border-radius: 0 8px 8px 0;
+            padding: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .rec-info h4 {
+            font-size: 1rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .rec-info p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .rec-stats {
+            display: flex;
+            gap: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .tag {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.6rem;
+            border-radius: 4px;
+            font-weight: 600;
+        }
+
+        .tag-success { background: rgba(16, 185, 129, 0.1); color: var(--success-color); }
+        .tag-info { background: rgba(59, 130, 246, 0.1); color: var(--primary-glow); }
+        .tag-warn { background: rgba(245, 158, 11, 0.1); color: var(--warning-color); }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary-glow), var(--accent-glow));
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover { opacity: 0.9; }
+
+        /* Dependency Graph visualization container */
+        .dep-item {
+            font-family: monospace;
+            font-size: 0.85rem;
+            background: rgba(0, 0, 0, 0.2);
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .dep-arrow {
+            color: #a78bfa;
+            font-weight: bold;
+        }
+
+        /* History & Learning timeline */
+        .timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-left: 1.5rem;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 4px;
+            width: 8px;
+            height: 8px;
+            background: #60a5fa;
+            border-radius: 50%;
+        }
+
+        .timeline-header {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+        }
+
+        .timeline-body {
+            font-size: 0.95rem;
+            margin-top: 0.2rem;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo-section">
+            <h1>AUTONOMOUS API OPTIMIZER</h1>
+            <span>Continuous Optimization Feedback Loop</span>
+        </div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            Feedback Loop: Active
+        </div>
+    </header>
+
+    <main class="container">
+        <!-- Live Traffic statistics -->
+        <section class="card col-8">
+            <div class="card-title">
+                <span>Production Traffic & Performance Stats</span>
+                <button class="btn" onclick="triggerSimulate()">Simulate Load</button>
+            </div>
+            <div class="metrics-grid">
+                <div class="metric-tile">
+                    <div class="metric-value" id="val-throughput">12.5</div>
+                    <div class="metric-label">Throughput (req/s)</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-value" id="val-p95">42 ms</div>
+                    <div class="metric-label">P95 Latency</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-value" id="val-p99">110 ms</div>
+                    <div class="metric-label">P99 Latency</div>
+                </div>
+                <div class="metric-tile">
+                    <div class="metric-value" id="val-errors" style="color: #ef4444;">0.00%</div>
+                    <div class="metric-label">Error Rate</div>
+                </div>
+            </div>
+            <!-- Hot endpoints table -->
+            <div style="margin-top: 1rem;">
+                <h4 style="margin-bottom: 0.5rem; font-size: 0.95rem; text-transform: uppercase; color: var(--text-secondary);">Top Active Endpoints</h4>
+                <div id="endpoints-list">
+                    <!-- Dynamic -->
+                </div>
+            </div>
+        </section>
+
+        <!-- System health -->
+        <section class="card col-4">
+            <div class="card-title">Bottleneck Analysis</div>
+            <div id="bottlenecks-list" style="display: flex; flex-direction: column; gap: 0.8rem;">
+                <!-- Dynamic -->
+            </div>
+        </section>
+
+        <!-- Recommendations widget -->
+        <section class="card col-8">
+            <div class="card-title">Optimization Recommendations</div>
+            <div class="recs-container" id="recs-list">
+                <!-- Dynamic -->
+            </div>
+        </section>
+
+        <!-- Applied feedback and learning engine progression -->
+        <section class="card col-4">
+            <div class="card-title">Adaptive Learning Engine</div>
+            <div id="learning-list" class="timeline">
+                <!-- Dynamic -->
+            </div>
+        </section>
+
+        <!-- Dependencies visualizer -->
+        <section class="card col-12">
+            <div class="card-title">System Dependency Map</div>
+            <div id="dependencies-list" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem;">
+                <!-- Dynamic -->
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Fetch stats immediately, and then poll every 3 seconds
+        async function fetchDashboardData() {
+            try {
+                const response = await fetch('/api/dashboard/summary');
+                const data = await response.json();
+                renderDashboard(data);
+            } catch (error) {
+                console.error("Dashboard Service Offline. Simulating local dashboard data...", error);
+                renderMockDashboard();
+            }
+        }
+
+        function renderDashboard(data) {
+            // Render metrics
+            if (data.stats && data.stats.length > 0) {
+                const latest = data.stats[0];
+                document.getElementById('val-throughput').innerText = latest.throughput.toFixed(1);
+                document.getElementById('val-p95').innerText = latest.p95LatencyMs.toFixed(0) + ' ms';
+                document.getElementById('val-p99').innerText = latest.p99LatencyMs.toFixed(0) + ' ms';
+                document.getElementById('val-errors').innerText = (latest.errorRate * 100).toFixed(2) + '%';
+                document.getElementById('val-errors').style.color = latest.errorRate > 0.05 ? '#ef4444' : '#10b981';
+
+                // Render top endpoints
+                let endpointsHtml = '';
+                data.stats.forEach(stat => {
+                    endpointsHtml += `
+                        <div style="display: flex; justify-content: space-between; padding: 0.6rem; background: rgba(255,255,255,0.02); border-radius: 8px; margin-bottom: 0.4rem; border: 1px solid var(--border-color);">
+                            <span><strong>${stat.method}</strong> ${stat.endpoint}</span>
+                            <span style="color: #60a5fa;">${stat.throughput.toFixed(1)} req/s (Avg: ${stat.p95LatencyMs.toFixed(0)}ms)</span>
+                        </div>
+                    `;
+                });
+                document.getElementById('endpoints-list').innerHTML = endpointsHtml;
+            } else {
+                document.getElementById('endpoints-list').innerHTML = '<div style="color: var(--text-secondary); text-align: center;">No active traffic data recorded yet.</div>';
+            }
+
+            // Render bottlenecks
+            let bottlenecksHtml = '';
+            if (data.bottlenecks && data.bottlenecks.length > 0) {
+                data.bottlenecks.forEach(bot => {
+                    bottlenecksHtml += `
+                        <div style="background: rgba(239, 68, 68, 0.05); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; padding: 0.8rem;">
+                            <div style="display: flex; justify-content: space-between; font-weight: 600; margin-bottom: 0.25rem;">
+                                <span>${bot.endpoint}</span>
+                                <span style="color: #ef4444;">Score: ${bot.score.toFixed(1)}</span>
+                            </div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">${bot.reasons.join(', ')}</div>
+                        </div>
+                    `;
+                });
+            } else {
+                bottlenecksHtml = '<div style="color: var(--text-secondary); text-align: center; font-size: 0.9rem;">No performance bottlenecks detected.</div>';
+            }
+            document.getElementById('bottlenecks-list').innerHTML = bottlenecksHtml;
+
+            // Render recommendations
+            let recsHtml = '';
+            if (data.recommendations && data.recommendations.length > 0) {
+                data.recommendations.forEach(rec => {
+                    recsHtml += `
+                        <div class="rec-item">
+                            <div class="rec-info">
+                                <h4>${rec.proposedAction}</h4>
+                                <p>Endpoint: <strong>${rec.endpoint}</strong> | Category: <span class="tag tag-info">${rec.category}</span></p>
+                                <div class="rec-stats">
+                                    <span class="tag tag-success">Est: -${rec.expectedLatencyReductionMs}ms</span>
+                                    <span class="tag tag-warn">Confidence: ${(rec.confidenceScore * 100).toFixed(0)}%</span>
+                                    <span class="tag tag-info">Priority: ${rec.priority}</span>
+                                </div>
+                            </div>
+                            <div>
+                                ${rec.status === 'PENDING' ? 
+                                  `<button class="btn" onclick="applyRecommendation(${rec.id})">Apply</button>` : 
+                                  `<span class="tag tag-success" style="padding: 0.5rem 1rem;">${rec.status}</span>`}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                recsHtml = '<div style="color: var(--text-secondary); text-align: center; padding: 2rem;">No pending optimization recommendations available.</div>';
+            }
+            document.getElementById('recs-list').innerHTML = recsHtml;
+
+            // Render learning loop history
+            let learningHtml = '';
+            if (data.learning && data.learning.length > 0) {
+                data.learning.forEach(learn => {
+                    learningHtml += `
+                        <div class="timeline-item">
+                            <div class="timeline-header">${new Date(learn.updatedAt).toLocaleTimeString()}</div>
+                            <div class="timeline-body">
+                                Confidence updated for <strong>${learn.endpoint}</strong> (${learn.category}): 
+                                <span style="color: #60a5fa; font-weight: bold;">${(learn.updatedConfidenceScore * 100).toFixed(0)}%</span> 
+                                (Score: ${learn.feedbackScore.toFixed(0)})
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                learningHtml = '<div style="color: var(--text-secondary); text-align: center; padding: 1rem; font-size: 0.9rem;">Adaptive model has not updated scores yet.</div>';
+            }
+            document.getElementById('learning-list').innerHTML = learningHtml;
+
+            // Render dependencies
+            let depHtml = '';
+            if (data.dependencies) {
+                data.dependencies.forEach(dep => {
+                    depHtml += `
+                        <div class="dep-item">
+                            <span>${dep.source}</span>
+                            <span class="dep-arrow">➔</span>
+                            <span>${dep.target}</span>
+                            <span style="font-size: 0.7rem; color: var(--text-secondary); border: 1px solid var(--border-color); padding: 0.1rem 0.4rem; border-radius: 4px;">${dep.label}</span>
+                        </div>
+                    `;
+                });
+            }
+            document.getElementById('dependencies-list').innerHTML = depHtml;
+        }
+
+        async function triggerSimulate() {
+            try {
+                // Simulate various profiles
+                await fetch('http://localhost:8082/api/collector/simulate?endpoint=/api/v1/users&count=100&simulateCacheable=true', {method: 'POST'});
+                await fetch('http://localhost:8082/api/collector/simulate?endpoint=/api/v1/billing&count=50&simulateSlowQuery=true', {method: 'POST'});
+                await fetch('http://localhost:8082/api/collector/simulate?endpoint=/api/v1/downloads&count=20&simulateCompression=true', {method: 'POST'});
+                alert("Simulated load events pushed to Traffic Collector successfully!");
+                fetchDashboardData();
+            } catch (e) {
+                alert("Error triggering simulation. Make sure collector-service is running.");
+            }
+        }
+
+        async function applyRecommendation(id) {
+            try {
+                const res = await fetch(`http://localhost:8084/api/recommendations/${id}/apply`, {method: 'POST'});
+                if (res.ok) {
+                    alert("Optimization applied successfully!");
+                    fetchDashboardData();
+                } else {
+                    alert("Failed to apply recommendation.");
+                }
+            } catch (e) {
+                alert("Error sending request to optimizer-service.");
+            }
+        }
+
+        // Setup polling
+        fetchDashboardData();
+        setInterval(fetchDashboardData, 3000);
+    </script>
+</body>
+</html>

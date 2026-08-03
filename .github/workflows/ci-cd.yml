@@ -1,0 +1,51 @@
+name: Java CI/CD Pipeline with Maven
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Set up JDK 21
+      uses: actions/setup-java@v3
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: 'maven'
+
+    - name: Build and Run Tests
+      run: mvn clean test -B
+
+    - name: Package Applications
+      run: mvn package -DskipTests -B
+
+    - name: Build Docker Image (Auth Service)
+      run: |
+        docker build -t autonomous-optimizer/auth-service:latest ./auth-service
+
+    - name: Build Docker Image (Collector Service)
+      run: |
+        docker build -t autonomous-optimizer/collector-service:latest ./collector-service
+
+    - name: Build Docker Image (Analyzer Service)
+      run: |
+        docker build -t autonomous-optimizer/analyzer-service:latest ./analyzer-service
+
+    - name: Build Docker Image (Optimizer Service)
+      run: |
+        docker build -t autonomous-optimizer/optimizer-service:latest ./optimizer-service
+
+    - name: Build Docker Image (Feedback Service)
+      run: |
+        docker build -t autonomous-optimizer/feedback-service:latest ./feedback-service
+
+    - name: Build Docker Image (Dashboard Service)
+      run: |
+        docker build -t autonomous-optimizer/dashboard-service:latest ./dashboard-service
