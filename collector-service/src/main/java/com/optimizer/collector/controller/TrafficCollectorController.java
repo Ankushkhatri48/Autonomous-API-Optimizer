@@ -46,13 +46,13 @@ public class TrafficCollectorController {
 
     @PostMapping("/simulate")
     public ResponseEntity<String> simulateTraffic(
-            @RequestParam(defaultValue = "/api/v1/users") String endpoint,
-            @RequestParam(defaultValue = "GET") String method,
-            @RequestParam(defaultValue = "10") int count,
-            @RequestParam(defaultValue = "false") boolean simulateSlowQuery,
-            @RequestParam(defaultValue = "false") boolean simulateCacheable,
-            @RequestParam(defaultValue = "false") boolean simulateCompression,
-            @RequestParam(defaultValue = "false") boolean simulateFailedRetry) {
+            @RequestParam(name = "endpoint", defaultValue = "/api/v1/users") String endpoint,
+            @RequestParam(name = "method", defaultValue = "GET") String method,
+            @RequestParam(name = "count", defaultValue = "10") int count,
+            @RequestParam(name = "simulateSlowQuery", defaultValue = "false") boolean simulateSlowQuery,
+            @RequestParam(name = "simulateCacheable", defaultValue = "false") boolean simulateCacheable,
+            @RequestParam(name = "simulateCompression", defaultValue = "false") boolean simulateCompression,
+            @RequestParam(name = "simulateFailedRetry", defaultValue = "false") boolean simulateFailedRetry) {
 
         for (int i = 0; i < count; i++) {
             long latency = 10 + random.nextInt(40); // default baseline 10-50ms

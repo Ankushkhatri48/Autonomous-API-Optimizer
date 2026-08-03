@@ -33,7 +33,7 @@ public class AnalyzerController {
     }
 
     @PostMapping("/trigger")
-    public ResponseEntity<String> triggerAnalysis(@RequestParam(defaultValue = "5") int windowMinutes) {
+    public ResponseEntity<String> triggerAnalysis(@RequestParam(name = "windowMinutes", defaultValue = "5") int windowMinutes) {
         metricsAnalysisService.analyzeTrafficMetricsAndCalculateStats(windowMinutes);
         return ResponseEntity.ok("Analysis triggered successfully for " + windowMinutes + " minutes window.");
     }

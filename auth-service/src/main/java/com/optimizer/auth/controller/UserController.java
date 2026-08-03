@@ -30,14 +30,14 @@ public class UserController {
 
     @GetMapping("/{username}")
     @PreAuthorize("hasRole('ADMIN') or #username == authentication.name")
-    public ResponseEntity<UserDto> getUserByUsername(@PathVariable String username) {
+    public ResponseEntity<UserDto> getUserByUsername(@PathVariable(name = "username") String username) {
         return ResponseEntity.ok(userService.getUserByUsername(username));
     }
-
+ 
     @PostMapping("/{username}/roles")
     @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<UserDto> assignRoles(
-            @PathVariable String username,
+            @PathVariable(name = "username") String username,
             @RequestBody Set<String> roles,
             @AuthenticationPrincipal UserDetails adminPrincipal,
             HttpServletRequest servletRequest) {

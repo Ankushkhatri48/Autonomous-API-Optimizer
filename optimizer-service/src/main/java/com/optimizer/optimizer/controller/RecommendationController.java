@@ -24,28 +24,28 @@ public class RecommendationController {
 
     @GetMapping
     public ResponseEntity<List<Recommendation>> getRecommendations(
-            @RequestParam(defaultValue = "PENDING") String status) {
+            @RequestParam(name = "status", defaultValue = "PENDING") String status) {
         return ResponseEntity.ok(recommendationService.getRecommendationsByStatus(status));
     }
-
+ 
     @PostMapping("/{id}/approve")
-    public ResponseEntity<Recommendation> approveRecommendation(@PathVariable Long id) {
+    public ResponseEntity<Recommendation> approveRecommendation(@PathVariable(name = "id") Long id) {
         return recommendationService.updateStatus(id, "APPROVED")
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
+ 
     @PostMapping("/{id}/reject")
-    public ResponseEntity<Recommendation> rejectRecommendation(@PathVariable Long id) {
+    public ResponseEntity<Recommendation> rejectRecommendation(@PathVariable(name = "id") Long id) {
         return recommendationService.updateStatus(id, "REJECTED")
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
-
+ 
     @PostMapping("/{id}/apply")
     public ResponseEntity<String> applyRecommendation(
-            @PathVariable Long id,
-            @RequestParam(defaultValue = "ADMIN_USER") String appliedBy) {
+            @PathVariable(name = "id") Long id,
+            @RequestParam(name = "appliedBy", defaultValue = "ADMIN_USER") String appliedBy) {
         boolean success = optimizationEngineService.applyOptimization(id, appliedBy);
         if (success) {
             return ResponseEntity.ok("Recommendation applied successfully.");

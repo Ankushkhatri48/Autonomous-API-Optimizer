@@ -32,31 +32,31 @@ public class FeedbackController {
 
     @GetMapping("/applied")
     public ResponseEntity<List<AppliedOptimization>> getAppliedOptimizations(
-            @RequestParam(required = false) String status) {
+            @RequestParam(name = "status", required = false) String status) {
         if (status != null) {
             return ResponseEntity.ok(appliedOptimizationRepository.findByStatus(status));
         }
         return ResponseEntity.ok(appliedOptimizationRepository.findAll());
     }
-
+ 
     @GetMapping("/history")
     public ResponseEntity<List<FeedbackHistory>> getFeedbackHistory(
-            @RequestParam(required = false) String endpoint) {
+            @RequestParam(name = "endpoint", required = false) String endpoint) {
         if (endpoint != null) {
             return ResponseEntity.ok(feedbackHistoryRepository.findByAppliedOptimizationEndpoint(endpoint));
         }
         return ResponseEntity.ok(feedbackHistoryRepository.findAll());
     }
-
+ 
     @GetMapping("/learning")
     public ResponseEntity<List<com.optimizer.feedback.entity.LearningHistory>> getLearningHistory() {
         return ResponseEntity.ok(learningEngineService.getLearningHistory());
     }
-
+ 
     @GetMapping("/learning/score")
     public ResponseEntity<Double> getLearnedConfidence(
-            @RequestParam String endpoint,
-            @RequestParam String category) {
+            @RequestParam(name = "endpoint") String endpoint,
+            @RequestParam(name = "category") String category) {
         return ResponseEntity.ok(learningEngineService.getLearnedConfidence(endpoint, category));
     }
 
