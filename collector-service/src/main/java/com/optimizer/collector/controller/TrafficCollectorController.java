@@ -9,6 +9,7 @@ import java.time.Instant;
 import java.util.Random;
 import java.util.UUID;
 
+@CrossOrigin
 @RestController
 @RequestMapping("/api/collector")
 public class TrafficCollectorController {
